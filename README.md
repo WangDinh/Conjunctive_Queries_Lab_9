@@ -1,6 +1,7 @@
 # COMP5330 · Week 9 Lab — Conjunctive Queries
 
-Hands-on lab for Week 9 (Edinburgh ADBS Lectures 23–25, *Database Theory* ch. 12–20).
+Hands-on lab for Week 9, following *Database Theory* (Arenas, Barceló, Libkin, Martens, Pieris; open access at
+<https://github.com/pdm-book/community>), ch. 12–20.
 You implement CQ evaluation, containment, minimisation, GYO and Yannakakis's algorithm in
 a few lines each, and measure them. About 90 minutes of work.
 
@@ -11,7 +12,7 @@ Google Colab all work.
 
 1. Download this folder (zip or `git clone`) and unzip it.
 2. Open `lab9_conjunctive_queries.ipynb` **from inside this folder**, so that `cqlab/` and `data/` sit next to it.
-3. Run the first code cell. It should print the lecture database.
+3. Run the first code cell. It should print a small flight database.
 
 **Google Colab:** upload the zip, then run this in a first cell:
 ```
@@ -24,7 +25,7 @@ Google Colab all work.
 |---|---|
 | `lab9_conjunctive_queries.ipynb` | the lab: **this is the only file you edit and submit** |
 | `cqlab/` | support code that the notebook imports (parser, data, checks, benchmarks). Read it, don't edit it |
-| `data/` | the flight databases from the lecture |
+| `data/` | the two flight databases |
 
 ## Submit
 

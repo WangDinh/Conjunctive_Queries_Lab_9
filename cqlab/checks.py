@@ -8,7 +8,7 @@ import random
 import sqlite3
 
 from .core import CQ, Database, Rel, Var, direct_product, is_var, left_deep_join, parse_cq
-from .data import FLIGHTS, K3, LECTURE, build_blowup
+from .data import FLIGHTS, K3, SMALL, build_blowup
 
 P = parse_cq
 
@@ -24,7 +24,7 @@ def _ok():
 # =========================================================================== Part 1
 def part1(QUERIES, homomorphisms, evaluate, is_answer):
     cases = [
-        ("Q(z) :- Airport(x,London), Airport(y,Glasgow), Flight(x,y,z)", LECTURE, "lecture example"),
+        ("Q(z) :- Airport(x,London), Airport(y,Glasgow), Flight(x,y,z)", SMALL, "running example"),
         ("Q(x) :- Flight(x,x,a)", FLIGHTS, "variable repeated inside an atom"),
         ("Q :- Flight(x,y,BA), Airport(y,Edinburgh)", FLIGHTS, "Boolean, true"),
         ("Q :- Flight(x,y,BA), Airport(y,Hanoi)", FLIGHTS, "Boolean, false"),
@@ -91,7 +91,7 @@ def part2b(canonical_db, contained, equivalent):
     D, h = canonical_db(q1)
     print("  D[Q1] =", D, " head ->", h)
     assert D.size() == 3 and len(set(h)) == 2, "canonical_db: one fact per atom, distinct frozen head"
-    assert contained(q1, q2) and not contained(q2, q1), "Lecture 24 example: Q1 is strictly inside Q2"
+    assert contained(q1, q2) and not contained(q2, q1), "Q1 must be strictly contained in Q2 (map a,b,c,d to x,y,z,z)"
     la = P("Q(y1) :- Person(x1,y1,z1), Profession(x1,'actor'), City(z1,'Los Angeles','United States')")
     pr = P("Q(y2) :- Person(x2,y2,z2), Profession(x2,w2)")
     assert contained(la, pr) and not contained(pr, la), "DBT Example 15.2"
@@ -103,12 +103,12 @@ def part2b(canonical_db, contained, equivalent):
 
 
 def part2c(minimize, equivalent):
-    slide = P("Q(x) :- R(x,y), R(x,'b'), R('a','b'), R(u,'c'), R(u,v), S('a','c','d')")
-    core = minimize(slide)
-    print("  core of the Lecture 24 example:", core)
+    ex = P("Q(x) :- R(x,y), R(x,'b'), R('a','b'), R(u,'c'), R(u,v), S('a','c','d')")
+    core = minimize(ex)
+    print("  core of the minimisation example:", core)
     assert len(core) == 4, f"core should have 4 atoms, got {len(core)}"
-    assert set(core.body) <= set(slide.body) and core.head == slide.head, "only delete atoms; keep the head"
-    assert equivalent(core, slide)
+    assert set(core.body) <= set(ex.body) and core.head == ex.head, "only delete atoms; keep the head"
+    assert equivalent(core, ex)
     assert len(minimize(P("Q :- E(x,y), E(y,z), E(z,x), E(u,u)"))) == 1
     assert len(minimize(P("Q(x) :- E(x,y), E(y,z), E(z,w)"))) == 3, "already minimal: nothing to delete"
     _ok()
@@ -134,11 +134,11 @@ def valid_join_tree(q, tree):
 
 
 ACYCLICITY_CASES = [
-    ("slide: cyclic",       "Q :- R(x,y,z), R(z,u,v), R(v,w,x)", False),
-    ("slide: + S(x,z,v)",   "Q :- R(x,y,z), R(z,u,v), R(v,w,x), S(x,z,v)", True),
+    ("cyclic triangle of R", "Q :- R(x,y,z), R(z,u,v), R(v,w,x)", False),
+    ("... + guard S(x,z,v)","Q :- R(x,y,z), R(z,u,v), R(v,w,x), S(x,z,v)", True),
     ("DBT 18.5 q1",         "Q(x,y) :- R(x,y,z), T(y,z), S(y,w,w2), T(z,z2)", True),
     ("DBT 18.5 q3",         "Q(x,y) :- R(x,y,z), T(y,z), S(y,w,w2), T(z,z2), T(z,w)", False),
-    ("Yannakakis slide",    "Q :- R1(x1,x2,x3), R2(x2,x3), R3(x2,x6), R4(x3), R5(x2,x4,x3)", True),
+    ("Yannakakis example",  "Q :- R1(x1,x2,x3), R2(x2,x3), R3(x2,x6), R4(x3), R5(x2,x4,x3)", True),
     ("triangle",            "Q :- E(x,y), E(y,z), E(z,x)", False),
     ("path (Part 4)",       "Q(a,d) :- R(a,b), S(b,c), T(c,d)", True),
     ("disconnected",        "Q :- R(x,y), S(u,v), T(v,w)", True),
@@ -159,14 +159,14 @@ def part3(hypergraph, join_tree):
 
 
 # =========================================================================== Part 4
-SLIDE_DB = Database({
+YANN_DB = Database({
     "R1": [("s1", "c2", "b1"), ("s1", "c1", "b2"), ("s3", "c3", "b1"), ("s3", "c1", "b4"), ("s2", "c2", "b3")],
     "R2": [("c1", "b2"), ("c2", "b1"), ("c4", "b6")],
     "R3": [("c1", "d2"), ("c1", "d1"), ("c3", "d1")],
     "R4": [("b1",), ("b2",)],
     "R5": [("c2", "a1", "b1"), ("c1", "a1", "b2"), ("c1", "a2", "b2")],
 })
-SLIDE_Q = "Q :- R1(x1,x2,x3), R2(x2,x3), R3(x2,x6), R4(x3), R5(x2,x4,x3)"
+YANN_Q = "Q :- R1(x1,x2,x3), R2(x2,x3), R3(x2,x6), R4(x3), R5(x2,x4,x3)"
 
 
 def part4(semijoin, yannakakis_boolean):
@@ -178,13 +178,13 @@ def part4(semijoin, yannakakis_boolean):
     assert semijoin(r, s).vars == r.vars, "the result keeps r's columns"
     assert semijoin(r, Rel((w,), {("q",)})).rows == r.rows, "no shared variable, s non-empty: keep all of r"
     assert not semijoin(r, Rel((w,), set())).rows, "no shared variable, s empty: keep nothing"
-    q = P(SLIDE_Q)
-    assert yannakakis_boolean(q, SLIDE_DB) is True, "Lecture 25 example must be True"
-    D2 = SLIDE_DB.copy()
+    q = P(YANN_Q)
+    assert yannakakis_boolean(q, YANN_DB) is True, "the Yannakakis example must be True"
+    D2 = YANN_DB.copy()
     D2.rels["R4"] = {("b4",)}
     assert yannakakis_boolean(q, D2) is False, "with R4 = {b4} the answer must be False"
     try:
-        yannakakis_boolean(P("Q :- E(x,y), E(y,z), E(z,x)"), SLIDE_DB)
+        yannakakis_boolean(P("Q :- E(x,y), E(y,z), E(z,x)"), YANN_DB)
         raise AssertionError("a cyclic query must raise ValueError")
     except ValueError:
         pass
@@ -193,7 +193,7 @@ def part4(semijoin, yannakakis_boolean):
         D = Database({k: {(rnd.choice("012"), rnd.choice("012")) for _ in range(5)} for k in "RST"})
         qb = P("Q :- R(a,b), S(b,c), T(c,d)")
         assert yannakakis_boolean(qb, D) == bool(_ref(qb, D)), f"wrong on random database {D}"
-    print("  Lecture 25 example: True; 40 random databases agree with the reference")
+    print("  Yannakakis example: True; 40 random databases agree with the reference")
     _ok()
 
 
@@ -216,7 +216,7 @@ _RAND_QS = [
 def part4b(full_reducer):
     """After the full reducer, every node must hold EXACTLY the projection of the full join
     onto its variables (global consistency) -- no more, no fewer rows."""
-    cases = [(P(SLIDE_Q.replace("Q :-", "Q(x1) :-")), SLIDE_DB)]
+    cases = [(P(YANN_Q.replace("Q :-", "Q(x1) :-")), YANN_DB)]
     for i, s in enumerate(_RAND_QS):
         for seed in range(10):
             rnd = random.Random(10 * i + seed)
@@ -233,8 +233,8 @@ def part4b(full_reducer):
             got = {tuple(r[red[j].vars.index(v)] for v in vs) for r in red[j].rows}
             assert got == exp, (f"{q}: node {a} keeps {len(got)} rows, but {len(exp)} rows take part "
                                 f"in an answer. Did you do the top-down pass?")
-    for i, r in full_reducer(P(SLIDE_Q), SLIDE_DB).items():
-        print(f"  {str(P(SLIDE_Q).body[i]):14s}", sorted(r.rows))
+    for i, r in full_reducer(P(YANN_Q), YANN_DB).items():
+        print(f"  {str(P(YANN_Q).body[i]):14s}", sorted(r.rows))
     _ok()
 
 

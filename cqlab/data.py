@@ -6,10 +6,10 @@ from .core import Database, load_facts
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
-#: The database from Edinburgh ADBS Lecture 23 ("A Quick Recap"): 4 flights, 6 airports.
-LECTURE = load_facts(os.path.join(DATA_DIR, "lecture.facts"))
+#: A small flight database (the running example): 4 flights, 6 airports.
+SMALL = load_facts(os.path.join(DATA_DIR, "small.facts"))
 
-#: A larger flight network that contains the lecture database.
+#: A larger flight network that contains SMALL.
 FLIGHTS = load_facts(os.path.join(DATA_DIR, "flights.facts"))
 
 #: The triangle K3, stored in both directions (graphs in the 3COL reduction are undirected).

@@ -1,4 +1,4 @@
-% The database from Edinburgh ADBS Lecture 23, slide "A Quick Recap".
+% A small flight database: 4 flights, 6 airports (the running example).
 % Flight(origin, destination, airline)   Airport(code, city)
 Flight(VIE,LHR,BA)
 Flight(LHR,EDI,BA)

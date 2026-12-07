@@ -1,4 +1,4 @@
-% A larger network that extends the lecture database (every lecture fact is here).
+% A larger network that extends small.facts (every fact of small.facts is here).
 % Flight(origin, destination, airline)   Airport(code, city)
 % Hand-written; small enough to check answers by eye, big enough to be interesting.
 
@@ -21,7 +21,7 @@ Airport(BKK,Bangkok)
 Airport(DXB,Dubai)
 Airport(MAN,Manchester)
 
-% --- the lecture's four flights
+% --- the four flights of small.facts
 Flight(VIE,LHR,BA)
 Flight(LHR,EDI,BA)
 Flight(LGW,GLA,U2)
