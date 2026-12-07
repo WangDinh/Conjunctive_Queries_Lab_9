@@ -1,0 +1,13 @@
+% The database from Edinburgh ADBS Lecture 23, slide "A Quick Recap".
+% Flight(origin, destination, airline)   Airport(code, city)
+Flight(VIE,LHR,BA)
+Flight(LHR,EDI,BA)
+Flight(LGW,GLA,U2)
+Flight(LCA,VIE,OS)
+
+Airport(VIE,Vienna)
+Airport(LHR,London)
+Airport(LGW,London)
+Airport(LCA,Larnaca)
+Airport(GLA,Glasgow)
+Airport(EDI,Edinburgh)
